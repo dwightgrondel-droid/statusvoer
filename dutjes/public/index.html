@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Dutjes</title>
+<meta name="claude:search" content="Slaaptracker voor een baby, in het Nederlands. Ouders starten en stoppen samen dutjes en nachten, zien wanneer het volgende dutje wordt verwacht op basis van wakkertijden per leeftijd, kunnen een dag overslaan, tijden aanpassen, een weekoverzicht bekijken en oude data uit Napper importeren. Een 24-uursring toont de dag; de achtergrond is geel als de baby wakker is en donkerblauw tijdens slaap.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body data-mode="awake">
+<p id="note" role="status" hidden></p>
+<main>
+<section id="v-loading"><p class="center">Gegevens ophalen…</p></section>
+
+<section id="v-today" hidden>
+  <header class="daybar">
+    <button id="prev" class="ico" aria-label="Vorige dag">‹</button>
+    <h1 id="daytitle">Vandaag</h1>
+    <button id="next" class="ico" aria-label="Volgende dag">›</button>
+  </header>
+  <div class="ringwrap">
+    <svg id="ring" viewBox="0 0 320 320" role="img" aria-label="De dag als klok van 24 uur"></svg>
+    <div class="ringtext"><span id="r-label"></span><strong id="r-time"></strong><span id="r-sub"></span></div>
+  </div>
+  <div id="actions">
+    <button id="go" class="big"></button>
+    <div class="row"><button id="alt" class="link"></button><button id="early" class="link">5 min eerder begonnen</button><button id="cancel" class="link">Toch niet</button></div>
+  </div>
+  <form id="wakeform" class="card" hidden>
+    <label for="wakeat">Hoe laat werd <span class="bn">de baby</span> wakker?</label>
+    <div class="inline"><input type="time" id="wakeat" required><button class="btn">Opslaan</button></div>
+  </form>
+  <div class="card" id="skipcard" hidden><h2>Deze dag wordt overgeslagen</h2><p id="skiptext"></p><button id="unskip" class="btn">Toch bijhouden</button></div>
+  <section id="plan" class="card" hidden><h2>Verwacht</h2><ul id="planlist"></ul><p id="why" class="small"></p></section>
+  <section class="card"><div class="head"><h2>Geslapen</h2><button id="add" class="btn soft">Slaap toevoegen</button></div><ul id="list"></ul><p id="daytotal" class="small"></p></section>
+  <button id="skip" class="btn wide soft">Deze dag overslaan</button>
+</section>
+
+<section id="v-stats" hidden>
+  <header class="daybar"><h1>Overzicht</h1><div class="seg" role="group" aria-label="Periode"><button data-range="7" aria-pressed="true">7 dagen</button><button data-range="14" aria-pressed="false">14 dagen</button><button data-range="30" aria-pressed="false">30 dagen</button></div></header>
+  <dl id="tiles"></dl>
+  <section class="card"><h2>Slaap per dag</h2>
+    <p class="legend"><span><i class="nap"></i>Dutje</span><span><i class="night"></i>Nacht</span><span><i class="off"></i>Overgeslagen</span></p>
+    <div id="days"></div><p id="tip" class="small" aria-live="polite">Tik op een dag om hem te openen.</p></section>
+</section>
+
+<section id="v-settings" hidden>
+  <header class="daybar"><h1 id="set-title">Instellingen</h1></header>
+  <form id="babyform" class="card">
+    <label for="b-name">Naam</label><input id="b-name" maxlength="40" autocomplete="off" required>
+    <label for="b-birth">Geboortedatum</label><input id="b-birth" type="date" required>
+    <label for="b-due">Uitgerekende datum <small>(alleen bij vroeggeboorte)</small></label><input id="b-due" type="date">
+    <label for="b-bed">Gewenste bedtijd</label><input id="b-bed" type="time" required>
+    <label for="b-lead">Seintje vóór het dutje</label><select id="b-lead"><option value="0">Geen</option><option value="10">10 minuten</option><option value="15">15 minuten</option><option value="30">30 minuten</option></select>
+    <p class="small">In deze testversie zie je het seintje alleen in de open app. Meldingen op je telefoon komen in de versie die op jullie eigen adres draait.</p>
+    <p id="b-err" class="err" role="alert"></p><button class="btn">Opslaan</button>
+  </form>
+  <section class="card" id="importcard"><h2>Oude data importeren</h2>
+    <p>Maak in Napper een export (Instellingen, dan Export data) en kies hier het bestand met <b>logs</b> in de naam. Alleen dutjes en nachten worden overgenomen.</p>
+    <input type="file" id="file" accept=".csv,text/csv,text/comma-separated-values,text/plain" aria-label="Exportbestand kiezen">
+    <p id="imp-out" role="status"></p><div class="row left"><button id="imp-go" class="btn" hidden>Importeren</button><button id="imp-undo" class="btn soft" hidden>Import verwijderen</button></div>
+  </section>
+  <section class="card" id="agecard"><h2>Aangeraden wakkertijden</h2>
+    <table><thead><tr><th>Leeftijd</th><th>Wakker</th><th>Dutjes</th></tr></thead><tbody id="ages"></tbody></table>
+    <p class="small">Dit zijn gangbare richtlijnen, geen medisch advies. Bronnen verschillen en elke baby is anders. De voorspelling start in het midden en schuift mee met de laatste 10 dagen, maar blijft binnen deze marges.</p>
+  </section>
+</section>
+</main>
+<nav id="nav" hidden><button data-view="today">Dag</button><button data-view="stats">Overzicht</button><button data-view="settings">Instellingen</button></nav>
+
+<dialog id="sheet"><form id="sheetform">
+  <h2 id="s-title"></h2>
+  <fieldset><legend>Soort</legend><label><input type="radio" name="s-kind" id="s-nap" value="nap"> Dutje</label><label><input type="radio" name="s-kind" id="s-night" value="night"> Nacht</label></fieldset>
+  <label for="s-start">Begin</label><input type="datetime-local" id="s-start" required>
+  <div id="s-endwrap"><label for="s-end">Einde</label><input type="datetime-local" id="s-end"></div>
+  <p id="s-err" class="err" role="alert"></p>
+  <div class="row left"><button class="btn">Opslaan</button><button type="button" id="s-close" class="btn soft">Annuleren</button><button type="button" id="s-del" class="link danger">Verwijderen</button></div>
+</form></dialog>
+<dialog id="ask"><h2 id="a-title"></h2><p id="a-text"></p><div class="row left"><button id="a-yes" class="btn"></button><button id="a-no" class="btn soft">Annuleren</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button>Ongedaan maken</button></div>
+<script src="logic.js"></script><script src="store.js"></script><script src="app.js"></script>
+</body></html>
